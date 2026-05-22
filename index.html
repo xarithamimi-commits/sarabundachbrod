@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Saraban System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>เข้าสู่ระบบ e-Saraban</h2>
+            <form id="login-form">
+                <input type="text" id="username" placeholder="ชื่อผู้ใช้งาน" required>
+                <input type="password" id="password" placeholder="รหัสผ่าน" required>
+                <label class="show-password-toggle">
+                    <input type="checkbox" id="show-password">
+                    แสดงรหัสผ่าน
+                </label>
+                <button type="submit" class="login-btn" id="btn-login">เข้าสู่ระบบ</button>
+                <div id="login-msg"></div>
+                <div id="login-hint" class="login-hint"></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-screen" class="hidden">
+        <aside class="sidebar">
+            <h2>ระบบสารบรรณ</h2>
+            <ul class="menu-list">
+                <li id="menu-dashboard" class="active">แดชบอร์ด</li>
+                <li id="menu-add">ลงทะเบียนเอกสาร</li>
+                <li id="menu-clear-local" class="hidden">ล้างข้อมูลทดสอบ</li>
+                <li id="menu-logout" class="menu-logout">ออกจากระบบ</li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="header">
+                <h1 id="page-title">ภาพรวมระบบ</h1>
+                <div class="header-controls">
+                    <span id="mode-badge" class="mode-badge">MODE: -</span>
+                    <select id="view-sheet-selector" class="sheet-selector"></select>
+                    <div class="user-profile" id="display-user">ผู้ใช้งาน: -</div>
+                </div>
+            </div>
+
+            <section id="view-dashboard">
+                <div class="cards-container">
+                    <div class="card">
+                        <h3>เอกสารทั้งหมด</h3>
+                        <div class="number" id="total-docs">0</div>
+                    </div>
+                    <div class="card">
+                        <h3>รอดำเนินการ</h3>
+                        <div class="number danger" id="wait-docs">0</div>
+                    </div>
+                    <div class="card">
+                        <h3>ดำเนินการแล้ว</h3>
+                        <div class="number" id="done-docs">0</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <h2>ค้นหาและติดตามสถานะ</h2>
+                    <div class="filters">
+                        <input type="text" id="search-input" placeholder="ค้นหาจากชื่อเรื่อง / เลขที่หนังสือ">
+                        <input type="date" id="date-input">
+                        <select id="status-filter">
+                            <option value="">ทุกสถานะ</option>
+                            <option value="รออนุมัติ">รออนุมัติ</option>
+                            <option value="รอดำเนินการ">รอดำเนินการ</option>
+                            <option value="ดำเนินการแล้ว">ดำเนินการแล้ว</option>
+                        </select>
+                        <select id="direction-filter">
+                            <option value="">รับ-ส่งทั้งหมด</option>
+                            <option value="IN">รับเข้า</option>
+                            <option value="OUT">ส่งออก</option>
+                        </select>
+                        <button type="button" id="btn-search">ค้นหา</button>
+                        <button type="button" id="btn-reset">รีเซ็ต</button>
+                    </div>
+                    <div id="loading-table" class="loader hidden">กำลังโหลดข้อมูล...</div>
+                    <table id="doc-table">
+                        <thead id="table-head"></thead>
+                        <tbody id="table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="view-add" class="hidden">
+                <div class="form-container">
+                    <h2>ลงทะเบียนเอกสารใหม่</h2>
+                    <form id="docForm">
+                        <div class="form-group">
+                            <label>ประเภทเอกสารรับ-ส่ง</label>
+                            <select name="direction" id="direction" required>
+                                <option value="IN">รับเข้า</option>
+                                <option value="OUT">ส่งออก</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>เลือกหมวดเอกสาร (Sheet)</label>
+                            <select name="targetSheet" id="form-sheet-selector" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>เลขที่หนังสือ (อัตโนมัติ)</label>
+                            <div class="inline-row">
+                                <input type="text" name="docNum" id="docNum" required readonly>
+                                <button type="button" id="btn-generate-number">สร้างเลขใหม่</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>วันที่เอกสาร</label>
+                            <input type="date" name="docDate" id="docDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>ชื่อเรื่อง</label>
+                            <input type="text" name="docTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label>สถานะเริ่มต้น</label>
+                            <select name="status" required>
+                                <option value="รออนุมัติ">รออนุมัติ</option>
+                                <option value="รอดำเนินการ">รอดำเนินการ</option>
+                                <option value="ดำเนินการแล้ว">ดำเนินการแล้ว</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>แนบไฟล์ PDF</label>
+                            <input type="file" name="uploadFile" accept=".pdf" required>
+                        </div>
+                        <button type="submit" class="btn-submit" id="btn-submit">บันทึกข้อมูลและอัปโหลด</button>
+                        <div id="form-msg"></div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
